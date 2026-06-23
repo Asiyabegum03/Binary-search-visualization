@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Binary Search Visualization</title>
+<style>
+body {
+  font-family: Arial;
+  text-align: center;
+  background: #f4f4f4;
+}
+
+h1 {
+  margin-top: 20px;
+}
+
+input, button {
+  padding: 10px;
+  margin: 5px;
+  font-size: 16px;
+}
+
+#array {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.box {
+  width: 60px;
+  height: 60px;
+  line-height: 60px;
+  border: 2px solid #333;
+  background: white;
+  font-size: 20px;
+  transition: 0.5s;
+}
+
+.active {
+  background: orange;
+}
+
+.left {
+  background: lightblue;
+}
+
+.right {
+  background: pink;
+}
+
+.found {
+  background: lightgreen;
+}
+
+#status {
+  margin-top: 20px;
+  font-size: 20px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Binary Search Visualization</h1>
+
+<input id="arrayInput" placeholder="Enter sorted numbers (e.g. 2,4,6,8)">
+<input id="targetInput" placeholder="Target">
+<br>
+<button onclick="startSearch()">Start Search</button>
+
+<div id="array"></div>
+<div id="status"></div>
+
+<script>
+let arr = [];
+let boxes = [];
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function drawArray() {
+  const container = document.getElementById("array");
+  container.innerHTML = "";
+  boxes = [];
+
+  arr.forEach(num => {
+    const box = document.createElement("div");
+    box.className = "box";
+    box.textContent = num;
+    container.appendChild(box);
+    boxes.push(box);
+  });
+}
+
+function clearColors() {
+  boxes.forEach(box => box.className = "box");
+}
+
+async function binarySearch(target) {
+  let left = 0;
+  let right = arr.length - 1;
+
+  while (left <= right) {
+    clearColors();
+
+    for (let i = left; i <= right; i++) {
+      boxes[i].classList.add("left");
+    }
+
+    let mid = Math.floor((left + right) / 2);
+    boxes[mid].classList.add("active");
+
+    document.getElementById("status").innerText =
+      `Checking middle index ${mid}`;
+
+    await sleep(1000);
+
+    if (arr[mid] == target) {
+      boxes[mid].classList.remove("active");
+      boxes[mid].classList.add("found");
+      document.getElementById("status").innerText =
+        `Found at index ${mid}!`;
+      return;
+    }
+
+    if (arr[mid] < target) {
+      left = mid + 1;
+    } else {
+      right = mid - 1;
+    }
+
+    await sleep(800);
+  }
+
+  document.getElementById("status").innerText = "Not found!";
+}
+
+function startSearch() {
+  const input = document.getElementById("arrayInput").value;
+  const target = Number(document.getElementById("targetInput").value);
+
+  arr = input.split(",").map(Number).sort((a,b)=>a-b);
+  drawArray();
+  binarySearch(target);
+}
+</script>
+
+</body>
+</html>
